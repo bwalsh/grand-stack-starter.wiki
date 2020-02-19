@@ -268,6 +268,8 @@ QueryPlan {
   * [graphql-federation](https://www.apollographql.com/docs/apollo-server/security/authentication/#schema-authorization)
   * [graphql-neo4j](https://grandstack.io/docs/neo4j-graphql-js-middleware-authorization.html)
 
+* GRIP: 
+  * Using the same [toolkit](https://github.com/graphql-compose/graphql-compose) as neo4j used,  can we implement a graphql->grip endpoint?
 
 
 
