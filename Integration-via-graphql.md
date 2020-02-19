@@ -10,6 +10,7 @@ This project explores the possibilities of using graphql as an integration platf
 The following facilities are available 'out of the box':
 * Centralized graph
   * graphql -> cypher | any
+  * graphql -> specialized graph traversals 
 * Federated graph
   * Separation of concerns
   * Tracing and query plans 
@@ -153,7 +154,7 @@ api_1            | [ { id: 'u3', reviews_length: 3 } ]
 }
 ```
 
-In this final example, we extend the graph traversal and note that the traversal is extended **in a single query** as we request additional data.
+In this final example, we extend the graph traversal and note the [**edges**](https://github.com/bwalsh/grand-stack-starter/blob/integration/api/src/schema.graphql#L39) that are used to complete the traversal is extended **in a single query** as we request additional data.
 
 ```
 {
