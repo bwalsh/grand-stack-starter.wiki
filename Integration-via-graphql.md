@@ -29,13 +29,13 @@ docker-compose up -d
 docker-compose run api npm run seedDb
 ```
 * useful endpoints
-  * [graphql playground](http://localhost:4001/graphql)
+  * [graphql playground (centralized graph)](http://localhost:4001/graphql)
   * [neo4j browser](http://localhost:7474/browser/)
   * [kibana browser](http://localhost:5601)
+  * [graphql playground (federated graph)](http://localhost:4000/graphql)
 
 
-
-### Centralized graph
+### Centralized graph, a multi datasource graph
 
 This project `/api` available in the [graphql playground](http://localhost:4001/graphql) uses the provided sample project and extends it by adding:
 * a new method to `searchUsers()` in elasticsearch and start graph traversals from there.
@@ -171,5 +171,104 @@ api_1            |     "u3"
 api_1            |   ]
 api_1            | }
 ```
+
+
+### Federation
+
+A separate use case is available at `/federation`.
+
+A [single data graph](https://principledgraphql.com/integrity#1-one-graph) that provides a unified interface for querying all of your backing data sources. This allows clients to fetch data from any number of sources simultaneously, without needing to know which data comes from which source.
+
+
+* This is the graph that is presented to the user:
+
+![image](https://user-images.githubusercontent.com/47808/74881860-f3a6a680-5322-11ea-8b9e-801ad15872d8.png)
+
+![image](https://user-images.githubusercontent.com/47808/74881761-c1954480-5322-11ea-8d06-465823464dcb.png)
+
+* This is the graph that is implemented in the remotes:
+
+![image](https://user-images.githubusercontent.com/47808/74881913-04efb300-5323-11ea-9b5c-b9181eb4d620.png)
+
+* The [code for the gateway](https://github.com/bwalsh/grand-stack-starter/blob/integration/federation/gateway.js#L4-L37) is very simple.
+
+* The [code in each endpoint](https://github.com/bwalsh/grand-stack-starter/blob/integration/federation/services/inventory/index.js#L5-L10) to implement separation of concerns is mostly implemented by [configuration directives](https://www.apollographql.com/docs/apollo-server/federation/core-concepts/)
+
+Example:
+
+```
+This query:
+{
+  topProducts { name reviews {body author {name}}  }
+}
+
+>>>produces this query plan
+QueryPlan {
+  Sequence {
+    Fetch(service: "products") {
+      {
+        topProducts {
+          name
+          __typename
+          upc
+        }
+      }
+    },
+    Flatten(path: "topProducts.@") {
+      Fetch(service: "reviews") {
+        {
+          ... on Product {
+            __typename
+            upc
+          }
+        } =>
+        {
+          ... on Product {
+            reviews {
+              body
+              author {
+                __typename
+                id
+              }
+            }
+          }
+        }
+      },
+    },
+    Flatten(path: "topProducts.@.reviews.@.author") {
+      Fetch(service: "accounts") {
+        {
+          ... on User {
+            __typename
+            id
+          }
+        } =>
+        {
+          ... on User {
+            name
+          }
+        }
+      },
+    },
+  },
+}
+
+```
+
+![image](https://user-images.githubusercontent.com/47808/74883504-f22aad80-5325-11ea-8106-e69401677a15.png)
+
+
+### SNAFU:
+
+* The introspection implemented by neo4j and the federation directives are not completely compatible out of the box.  [Workarounds exist](https://github.com/neo4j-graphql/neo4j-graphql-js/pull/283), but at I have not had a chance to delve into it.
+
+### NEXT STEPS:
+
+* Authorization:  How to integrate with gen3?
+  * [graphql-federation](https://www.apollographql.com/docs/apollo-server/security/authentication/#schema-authorization)
+  * [graphql-neo4j](https://grandstack.io/docs/neo4j-graphql-js-middleware-authorization.html)
+
+
+
 
 
