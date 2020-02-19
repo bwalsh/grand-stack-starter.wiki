@@ -1,4 +1,4 @@
-# Integration via graphql
+
 
 This project explores the possibilities of using graphql as an integration platform.
 
