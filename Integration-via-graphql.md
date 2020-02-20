@@ -1,6 +1,8 @@
 
 
 This project explores the possibilities of using graphql as an integration platform.
+Note, neo4j and elasticsearch are used as prototypical backend technologies, but the focus here is on [apolloserver's graphql server and federation](https://www.apollographql.com/docs/apollo-server/federation/introduction/).
+
 
 ## Use Cases:
 * BMEG Centralized graph with multiple data sources
